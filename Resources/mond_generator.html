@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>mond 激活码生成器</title>
+<style>
+:root{--safe-top:env(safe-area-inset-top);--safe-bottom:env(safe-area-inset-bottom)}
+*{box-sizing:border-box}
+body{font-family:-apple-system,system-ui,sans-serif;max-width:480px;margin:0 auto;padding:calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));background:#0f0f10;color:#eee;min-height:100vh}
+h1{font-size:20px;text-align:center;margin:0 0 8px}
+.sub{text-align:center;color:#888;font-size:12px;margin-bottom:24px}
+label{display:block;margin:16px 0 6px;color:#aaa;font-size:13px}
+input{width:100%;padding:14px;font-size:20px;background:#1c1c1e;color:#fff;border:1px solid #333;border-radius:10px;font-family:monospace;text-transform:uppercase;letter-spacing:2px;-webkit-appearance:none}
+.out{margin-top:28px;padding:22px 16px;background:#1c1c1e;border:1px solid #2c2c2e;border-radius:12px;font-family:monospace;font-size:36px;text-align:center;letter-spacing:8px;color:#30d158;min-height:48px;font-weight:600}
+.tip{color:#888;font-size:12px;margin-top:16px;line-height:1.7;text-align:center}
+.copy{margin-top:14px;display:block;width:100%;padding:12px;background:#0a84ff;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:600}
+.copy:active{background:#006edc}
+</style>
+</head>
+<body>
+<h1>mond 激活码生成器</h1>
+<div class="sub">离线 · 无需联网</div>
+<label>设备码 (机器码)</label>
+<input id="mc" placeholder="输入设备显示的机器码" autocomplete="off" autocapitalize="characters">
+<div class="out" id="out">----</div>
+<button class="copy" id="cp" onclick="copyOut()" style="display:none">复制激活码</button>
+<div class="tip">SHA256(设备码 + 盐值) 取前 4 字节, 每字节 mod 32 查表<br>字符集: 23456789ABCDEFGHJKLMNPQRSTUVWXYZ</div>
+
+<script>
+const CHARSET="23456789ABCDEFGHJKLMNPQRSTUVWXYZ", SALT="mondSecret2025!";
+
+var _sha256=(function(){
+var K=[0x428A2F98,0x71374491,0xB5C0FBCF,0xE9B5DBA5,0x3956C25B,0x59F111F1,0x923F82A4,0xAB1C5ED5,0xD807AA98,0x12835B01,0x243185BE,0x550C7DC3,0x72BE5D74,0x80DEB1FE,0x9BDC06A7,0xC19BF174,0xE49B69C1,0xEFBE4786,0x0FC19DC6,0x240CA1CC,0x2DE92C6F,0x4A7484AA,0x5CB0A9DC,0x76F988DA,0x983E5152,0xA831C66D,0xB00327C8,0xBF597FC7,0xC6E00BF3,0xD5A79147,0x06CA6351,0x14292967,0x27B70A85,0x2E1B2138,0x4D2C6DFC,0x53380D13,0x650A7354,0x766A0ABB,0x81C2C92E,0x92722C85,0xA2BFE8A1,0xA81A664B,0xC24B8B70,0xC76C51A3,0xD192E819,0xD6990624,0xF40E3585,0x106AA070,0x19A4C116,0x1E376C08,0x2748774C,0x34B0BCB5,0x391C0CB3,0x4ED8AA4A,0x5B9CCA4F,0x682E6FF3,0x748F82EE,0x78A5636F,0x84C87814,0x8CC70208,0x90BEFFFA,0xA4506CEB,0xBEF9A3F7,0xC67178F2];
+function sha256(bytes){var H=[0x6A09E667,0xBB67AE85,0x3C6EF372,0xA54FF53A,0x510E527F,0x9B05688C,0x1F83D9AB,0x5BE0CD19];var w=new Array(64);var i,j,len=bytes.length;var bitLenHi=(len/0x20000000)|0;var bitLenLo=(len<<3)>>>0;bytes[len]=0x80;while((bytes.length%64)!==56)bytes.push(0);bytes.push((bitLenHi>>>24)&0xff);bytes.push((bitLenHi>>>16)&0xff);bytes.push((bitLenHi>>>8)&0xff);bytes.push(bitLenHi&0xff);bytes.push((bitLenLo>>>24)&0xff);bytes.push((bitLenLo>>>16)&0xff);bytes.push((bitLenLo>>>8)&0xff);bytes.push(bitLenLo&0xff);
+for(i=0;i<bytes.length;i+=64){for(j=0;j<16;j++){w[j]=((bytes[i+j*4]<<24)|(bytes[i+j*4+1]<<16)|(bytes[i+j*4+2]<<8)|bytes[i+j*4+3])>>>0;}
+for(j=16;j<64;j++){var x=w[j-15];var s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3);x=w[j-2];var s1=((x>>>17)|(x<<15))^((x>>>19)|(x<<13))^(x>>>10);w[j]=(w[j-16]+s0+w[j-7]+s1)>>>0;}
+var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+for(j=0;j<64;j++){var S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));var ch=(e&f)^(~e&g);var t1=(h+S1+ch+K[j]+w[j])>>>0;var S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));var maj=(a&b)^(a&c)^(b&c);var t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;}
+var out=new Uint8Array(32);for(i=0;i<8;i++){out[i*4]=(H[i]>>>24)&0xff;out[i*4+1]=(H[i]>>>16)&0xff;out[i*4+2]=(H[i]>>>8)&0xff;out[i*4+3]=H[i]&0xff;}return out;}
+function utf8(str){var b=[];for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);if(c<0x80)b.push(c);else if(c<0x800)b.push(0xc0|(c>>6),0x80|(c&0x3f));else if(c<0xd800||c>=0xe000)b.push(0xe0|(c>>12),0x80|((c>>6)&0x3f),0x80|(c&0x3f));else{i++;c=0x10000+(((c&0x3ff)<<10)|(str.charCodeAt(i)&0x3ff));b.push(0xf0|(c>>18),0x80|((c>>12)&0x3f),0x80|((c>>6)&0x3f),0x80|(c&0x3f));}}return b;}
+return function(m){return sha256(utf8(m));};
+})();
+
+function gen(){
+  var mc=document.getElementById('mc').value.trim().toUpperCase().replace(/-/g,'');
+  var out=document.getElementById('out'),cp=document.getElementById('cp');
+  if(!mc){out.textContent='----';cp.style.display='none';return;}
+  var h=_sha256(mc+SALT);
+  var o='';
+  for(var i=0;i<4;i++)o+=CHARSET[h[i]%32];
+  out.textContent=o;
+  cp.style.display='block';
+}
+function copyOut(){
+  var t=document.getElementById('out').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(t);}
+  else{var inp=document.createElement('textarea');inp.value=t;document.body.appendChild(inp);inp.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(inp);}
+  var b=document.getElementById('cp');var old=b.textContent;b.textContent='已复制 ✓';setTimeout(function(){b.textContent=old;},1200);
+}
+document.getElementById('mc').addEventListener('input',gen);
+</script>
+</body>
+</html>
